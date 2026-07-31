@@ -1,0 +1,216 @@
+import java.io.*;
+import java.util.*;
+
+class Room {
+    int roomNo;
+    String category;
+    boolean booked;
+
+    Room(int roomNo, String category) {
+        this.roomNo = roomNo;
+        this.category = category;
+        this.booked = false;
+    }
+}
+
+public class Main {
+
+    static ArrayList<Room> rooms = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+    static final String FILE_NAME = "bookings.txt";
+
+    public static void main(String[] args) {
+
+        initializeRooms();
+
+        int choice;
+
+        do {
+
+            System.out.println("\n===== HOTEL RESERVATION SYSTEM =====");
+            System.out.println("1. Search Rooms");
+            System.out.println("2. Book Room");
+            System.out.println("3. Cancel Reservation");
+            System.out.println("4. View Booking Details");
+            System.out.println("5. Exit");
+            System.out.print("Enter Choice: ");
+
+            choice = sc.nextInt();
+
+            switch(choice) {
+
+                case 1:
+                    searchRooms();
+                    break;
+
+                case 2:
+                    bookRoom();
+                    break;
+
+                case 3:
+                    cancelBooking();
+                    break;
+
+                case 4:
+                    viewBookings();
+                    break;
+
+                case 5:
+                    System.out.println("Thank You!");
+                    break;
+
+                default:
+                    System.out.println("Invalid Choice!");
+            }
+
+        } while(choice != 5);
+    }
+
+    static void initializeRooms() {
+
+        rooms.add(new Room(101,"Standard"));
+        rooms.add(new Room(102,"Standard"));
+
+        rooms.add(new Room(201,"Deluxe"));
+        rooms.add(new Room(202,"Deluxe"));
+
+        rooms.add(new Room(301,"Suite"));
+        rooms.add(new Room(302,"Suite"));
+    }
+
+    static void searchRooms() {
+
+        System.out.println("\nAvailable Rooms");
+
+        for(Room r : rooms) {
+
+            if(!r.booked) {
+
+                System.out.println("Room " + r.roomNo + " - " + r.category);
+
+            }
+
+        }
+    }
+
+    static void bookRoom() {
+
+        System.out.print("Enter Room Number: ");
+        int roomNo = sc.nextInt();
+
+        for(Room r : rooms) {
+
+            if(r.roomNo == roomNo) {
+
+                if(r.booked) {
+
+                    System.out.println("Room Already Booked.");
+                    return;
+
+                }
+
+                r.booked = true;
+
+                System.out.print("Enter Customer Name: ");
+                sc.nextLine();
+                String name = sc.nextLine();
+
+                System.out.println("\nPayment Simulation");
+                System.out.println("Payment Successful");
+
+                saveBooking(name,r);
+
+                System.out.println("Booking Successful!");
+
+                return;
+            }
+        }
+
+        System.out.println("Room Not Found.");
+    }
+
+    static void cancelBooking() {
+
+        System.out.print("Enter Room Number: ");
+        int roomNo = sc.nextInt();
+
+        for(Room r : rooms) {
+
+            if(r.roomNo == roomNo) {
+
+                if(!r.booked) {
+
+                    System.out.println("Room is not booked.");
+                    return;
+
+                }
+
+                r.booked = false;
+
+                System.out.println("Reservation Cancelled.");
+
+                return;
+            }
+        }
+
+        System.out.println("Room Not Found.");
+    }
+
+    static void saveBooking(String name, Room r) {
+
+        try {
+
+            FileWriter fw = new FileWriter(FILE_NAME,true);
+
+            fw.write("Customer : " + name +
+                    " | Room : " + r.roomNo +
+                    " | Category : " + r.category + "\n");
+
+            fw.close();
+
+        }
+
+        catch(IOException e) {
+
+            System.out.println("File Error");
+
+        }
+
+    }
+
+    static void viewBookings() {
+
+        try {
+
+            File file = new File(FILE_NAME);
+
+            if(!file.exists()) {
+
+                System.out.println("No Booking Records.");
+                return;
+
+            }
+
+            Scanner fileReader = new Scanner(file);
+
+            System.out.println("\nBooking Details\n");
+
+            while(fileReader.hasNextLine()) {
+
+                System.out.println(fileReader.nextLine());
+
+            }
+
+            fileReader.close();
+
+        }
+
+        catch(Exception e) {
+
+            System.out.println("Unable to Read File");
+
+        }
+
+    }
+
+}
